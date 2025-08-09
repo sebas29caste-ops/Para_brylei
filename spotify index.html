@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis canciones para ti 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #121212;
+    color: white;
+  }
+
+  h1 {
+    padding: 20px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 0 20px 40px 20px;
+  }
+
+  .song {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .song:hover {
+    transform: scale(1.02);
+  }
+
+  .cover {
+    width: 70px;
+    height: 70px;
+    border-radius: 8px;
+    background-color: #333;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .info {
+    flex: 1;
+  }
+
+  .title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .artist {
+    font-size: 13px;
+    color: #b3b3b3;
+  }
+
+  /* Pantalla de letra */
+  .lyrics-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #121212;
+    color: white;
+    padding: 20px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+
+  .lyrics-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .lyrics-cover {
+    width: 60px;
+    height: 60px;
+    border-radius: 6px;
+    background-color: #333;
+    overflow: hidden;
+  }
+
+  .lyrics-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lyrics-info {
+    flex: 1;
+  }
+
+  .lyrics-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .lyrics-artist {
+    font-size: 13px;
+    color: #b3b3b3;
+  }
+
+  .lyrics-text {
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-y: auto;
+    flex: 1;
+    white-space: pre-wrap;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Mis canciones para ti 💖</h1>
+
+<div class="song-list" id="songList">
+  <!-- Canciones se generan aquí con JS -->
+</div>
+
+<div class="lyrics-screen" id="lyricsScreen">
+  <div class="lyrics-header">
+    <div class="lyrics-cover" id="lyricsCover"></div>
+    <div class="lyrics-info">
+      <div class="lyrics-title" id="lyricsTitle"></div>
+      <div class="lyrics-artist" id="lyricsArtist"></div>
+    </div>
+    <button class="close-btn" onclick="closeLyrics()">✖</button>
+  </div>
+  <div class="lyrics-text" id="lyricsText"></div>
+</div>
+
+<script>
+  const songs = [
+    { title: "M.A.I", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "Carencias de cordura", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "Morocha", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "Una bala", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "OJALÁ", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "Tus vueltas", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "RARA VEZ", artist: "Milo J", cover: "", lyrics: "" },
+    { title: "Bien o mal", artist: "Trueno", cover: "", lyrics: "" },
+    { title: "her", artist: "JVKE", cover: "", lyrics: "" },
+  ];
+
+  const songListEl = document.getElementById('songList');
+  const lyricsScreen = document.getElementById('lyricsScreen');
+  const lyricsCover = document.getElementById('lyricsCover');
+  const lyricsTitle = document.getElementById('lyricsTitle');
+  const lyricsArtist = document.getElementById('lyricsArtist');
+  const lyricsText = document.getElementById('lyricsText');
+
+  // Generar lista de canciones
+  songs.forEach((song, index) => {
+    const songEl = document.createElement('div');
+    songEl.className = 'song';
+    songEl.onclick = () => openLyrics(index);
+
+    const coverEl = document.createElement('div');
+    coverEl.className = 'cover';
+    if (song.cover) {
+      const img = document.createElement('img');
+      img.src = song.cover;
+      coverEl.appendChild(img);
+    }
+
+    const infoEl = document.createElement('div');
+    infoEl.className = 'info';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'title';
+    titleEl.textContent = song.title;
+
+    const artistEl = document.createElement('div');
+    artistEl.className = 'artist';
+    artistEl.textContent = song.artist;
+
+    infoEl.appendChild(titleEl);
+    infoEl.appendChild(artistEl);
+
+    songEl.appendChild(coverEl);
+    songEl.appendChild(infoEl);
+
+    songListEl.appendChild(songEl);
+  });
+
+  function openLyrics(index) {
+    const song = songs[index];
+    lyricsTitle.textContent = song.title;
+    lyricsArtist.textContent = song.artist;
+
+    // Portada
+    lyricsCover.innerHTML = '';
+    if (song.cover) {
+      const img = document.createElement('img');
+      img.src = song.cover;
+      lyricsCover.appendChild(img);
+    }
+
+    // Letra
+    lyricsText.textContent = song.lyrics || "Aquí irá la letra completa de la canción.";
+
+    lyricsScreen.style.display = 'flex';
+  }
+
+  function closeLyrics() {
+    lyricsScreen.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
